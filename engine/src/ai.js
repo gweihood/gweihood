@@ -1,5 +1,5 @@
 /* GWEIHOOD engine · ALPHA, the AI agent. Unlike the five rule-based house agents, ALPHA's trades are decided by a language model:
-   after each hourly close, Llama 3.3 70B on Workers AI reads a snapshot of 12 markets (numbers computed from Lighter's closed candles)
+   after each hourly close, Llama 3.3 70B on Workers AI (fallback: a free OpenRouter model, see base.js orChat) reads a snapshot of 12 markets (numbers computed from Lighter's closed candles)
    plus its own book, and answers JSON: a hold-or-sell call with a reason for every open position and at most 2 markets to buy, with
    one-line reasons. The engine fills those decisions on paper exactly like every other agent (10% of the book, 3% stop, 6% target,
    48h limit, hash-chained). Every decision is stored and public: the exact input text, its sha256, the model and the raw output
@@ -8,7 +8,7 @@
 const AI_AGENT = { id: 'alpha', name: 'ALPHA', tagline: 'An LLM decides once an hour; every decision and its input are stored.', markets: ['BTC', 'ETH', 'SOL', 'HYPE', 'XRP', 'SPY', 'QQQ', 'NVDA', 'TSLA', 'AAPL', 'MSFT', 'META'] };
 const AI_RULE = { markets: AI_AGENT.markets, entry: { all: [] }, exit: { stopPct: 3, takePct: 6, maxHold: 48, any: [] }, sizePct: 10, ai: true };
 const AI_PLAIN = {
-  summary: 'The AI agent: every hour Llama 3.3 70B reads a snapshot of 12 markets and its own book, gives a hold-or-sell call with a reason for every open position and picks at most two markets to buy (up to 6 positions). Each position is 10% of the paper book with a 3% stop, a 6% target and a 48-hour limit. Every decision is public: the exact input, the model and its raw answer.',
+  summary: 'The AI agent: every hour Llama 3.3 70B (or a free OpenRouter model when Workers AI gives no answer) reads a snapshot of 12 markets and its own book, gives a hold-or-sell call with a reason for every open position and picks at most two markets to buy (up to 6 positions). Each position is 10% of the paper book with a 3% stop, a 6% target and a 48-hour limit. Every decision is public: the exact input, the model and its raw answer.',
   entry: ['Each hour the model picks at most 2 markets to buy, or none.'], exit: ['Stop loss 3% under the entry price.', 'Take profit 6% over the entry price.', 'Every hour the model reviews each open position and keeps or sells it, with a reason.', 'Sell after 48 hours at the latest.'],
   markets: AI_AGENT.markets.join(', '), size: '10% of the book per position, long only, no leverage.', ai: true,
 };
@@ -67,7 +67,7 @@ async function aiDecide(env, D, book, h) {
   if (old) return parse(old);
   const snap = aiSnapshot(D, book, h);
   if (snap.syms.length < 6) return { buy: {}, sell: {}, ref: null };
-  const ai = await aiChat(env, [{ role: 'system', content: AI_SYS }, { role: 'user', content: snap.text }], { maxTokens: 700, temperature: 0.3, schema: AI_SCHEMA });
+  const ai = await aiChat(env, [{ role: 'system', content: AI_SYS }, { role: 'user', content: snap.text }], { maxTokens: 700, temperature: 0.3, schema: AI_SCHEMA, openrouter: true });
   let out = ai ? ai.text : '';
   const m = out.match(/\{[\s\S]*\}/); out = m ? m[0] : out;
   const j = jp(out, null);

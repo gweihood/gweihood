@@ -338,6 +338,71 @@ async function tgFlush(env) {
   }
   return out;
 }
+
+// ---------------- Telegram DM alerts per agent ----------------
+// People pick agents in a private chat with the bot (/start <agent>, /alerts, /stop); the site worker writes tg_subs.
+// Every chat gets each live fill after the public feed delay. A chat linked to an account (POST /api/tg/link → /start l<code>)
+// whose wallets hold holderMin+ $GWEI (balanceOf, the same plan read as the site) gets it the moment it is recorded.
+// GET /api/tg/fanout runs at most once per 50 s (lock in D1 meta 'tgfan') and sends at most 40 messages a run.
+async function apiTgLink(env, request) {
+  const s = await session(env, request), now = nowS();
+  const code = [...crypto.getRandomValues(new Uint8Array(8))].map((b) => b.toString(16).padStart(2, '0')).join('');
+  await env.DB.prepare("DELETE FROM nonces WHERE purpose = 'tglink' AND (acct = ? OR issued < ?)").bind(s.acct, now - 900).run();
+  await env.DB.prepare("INSERT INTO nonces (nonce, address, purpose, acct, msg, issued) VALUES (?, ?, 'tglink', ?, '', ?)").bind('tg' + code, s.addr, s.acct, now).run();
+  return { start: 'l' + code, expiresIn: 900, note: 'Open the Gweihood bot with this start code within 15 minutes. It links that Telegram chat to your account. Nothing is signed or sent.' };
+}
+async function tgFanout(env) {
+  if (!env.TG_BOT_TOKEN || !env.DB) return { ok: false, reason: 'not configured' };
+  const DB = env.DB, now = nowS();
+  await DB.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('tgfan', ?)").bind(JSON.stringify({ lock: 0 })).run();
+  const got = await DB.prepare("UPDATE meta SET v = json_set(v, '$.lock', ?) WHERE k = 'tgfan' AND CAST(json_extract(v, '$.lock') AS INTEGER) <= ?").bind(now + 50, now).run();
+  if (!got.meta || !got.meta.changes) return { ok: true, ran: false };
+  const out = { ok: true, ran: true, subs: 0, sent: 0, failed: 0 };
+  try {
+    const subs = ((await DB.prepare('SELECT chat, agents, acct, cur FROM tg_subs WHERE fails < 5 ORDER BY cur LIMIT 300').all()).results) || [];
+    out.subs = subs.length;
+    if (!subs.length) return out;
+    const delay = feedDelay(env), from = Math.min(...subs.map((x) => x.cur || now));
+    const rows = ((await DB.prepare("SELECT agent, seq, sym, side, kind, price, value, pnl, pnl_pct, hold, reason, say, rec FROM trades WHERE rec > ? AND rec <= ? AND mode = 'live' ORDER BY rec, agent, seq LIMIT 400").bind(from, now).all()).results) || [];
+    if (!rows.length) return out;
+    const nm = new Map((((await DB.prepare('SELECT id, name FROM agents').all()).results) || []).map((a) => [a.id, a.name]));
+    const tiers = new Map();
+    let budget = 40, reads = 15;
+    const tierOf = async (acct) => {
+      if (tiers.has(acct)) return tiers.get(acct);
+      let t = 'free';
+      try {
+        if (reads-- > 0) t = (await planOf(env, acct)).tier;
+        else { const r = await DB.prepare('SELECT plan FROM accounts WHERE id = ?').bind(acct).first(); t = ((r && jp(r.plan, null)) || {}).tier || 'free'; }
+      } catch (e) {}
+      tiers.set(acct, t); return t;
+    };
+    for (const s of subs) {
+      if (budget <= 0) break;
+      const rt = s.acct ? ['holder', 'pro'].includes(await tierOf(s.acct)) : false;
+      const upto = rt ? now : now - delay, want = new Set(String(s.agents || '').split(','));
+      const due = rows.filter((r) => r.rec > s.cur && r.rec <= upto);
+      if (!due.length) continue;
+      const cur = due[due.length - 1].rec, mine = due.filter((r) => want.has(r.agent));
+      if (!mine.length) { await DB.prepare('UPDATE tg_subs SET cur = ? WHERE chat = ?').bind(cur, s.chat).run(); continue; }
+      const text = mine.slice(0, 6).map((r) => tgLine({ ...r, pnlPct: r.pnl_pct }, nm.get(r.agent) || r.agent)).join('\n\n') +
+        (mine.length > 6 ? `\n\n+${mine.length - 6} more fills: ${SITE_URL}/app` : '') +
+        '\n\n' + (rt ? 'Real time: your linked wallets hold the Holder tier.' : `Sent ${Math.round(delay / 60)} min after each fill (the public delay). Holders get them at once: link Telegram on ${SITE_URL.replace('https://', '')}/dashboard`) +
+        '\nPaper money. Real prices. Every fill signed. /stop turns alerts off.';
+      budget--;
+      const r = await fetch(`https://api.telegram.org/bot${env.TG_BOT_TOKEN}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chat_id: s.chat, text: text.slice(0, 4000), parse_mode: 'HTML', disable_web_page_preview: true }) }).catch(() => null);
+      const j = r ? await r.json().catch(() => null) : null;
+      if (j && j.ok) { out.sent++; await DB.prepare('UPDATE tg_subs SET cur = ?, fails = 0 WHERE chat = ?').bind(cur, s.chat).run(); continue; }
+      out.failed++;
+      if (j && j.error_code === 429) break;   // Telegram asks to slow down: the next run continues where this one stopped
+      await DB.prepare('UPDATE tg_subs SET fails = ' + (j && j.error_code === 403 ? '5' : 'fails + 1') + ' WHERE chat = ?').bind(s.chat).run();   // 403 = the person blocked the bot
+    }
+  } finally {
+    await DB.prepare("UPDATE meta SET v = json_set(v, '$.lock', 0, '$.at', ?) WHERE k = 'tgfan'").bind(now).run().catch(() => {});
+  }
+  return out;
+}
 async function tgStatus(env) {
   const r = await env.DB.prepare("SELECT v FROM meta WHERE k = 'tgalert'").first().catch(() => null), st = (r && jp(r.v, {})) || {};
   return { configured: tgOn(env), delaySec: tgDelay(env), lastPostAt: st.lastPostAt || null, lastError: st.lastError || null };

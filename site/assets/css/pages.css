@@ -241,6 +241,8 @@
 .db-backline .link { all: unset; cursor: pointer; color: var(--txt); text-decoration: underline; text-decoration-color: var(--line3); text-underline-offset: 3px; }
 .db-fl { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
 .db-fl li { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.db-tg { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.db-tg .fine { margin: 0; }
 .db-fl__a { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--txt); margin-right: auto; }
 .db-fl__a b { font-family: var(--disp); font-weight: 700; font-size: 12.5px; letter-spacing: .05em; }
 .db-fl__a .ag-ic { width: 30px; height: 30px; border-radius: 8px; }

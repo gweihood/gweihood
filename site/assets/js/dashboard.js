@@ -91,12 +91,26 @@ function paintFollows() {
   const box = $('[data-follows]'); if (!box) return;
   const alerts = (HD.linkFor && HD.linkFor('alerts')) || (CFG.links && CFG.links.alerts) || '';
   box.innerHTML = `<ul class="db-fl">${AG.list.map((a) => `<li><a class="db-fl__a" href="/agents/${a.id}"><span class="ag-ic${a.ai ? ' ag-ic--alpha' : ''}">${a.icon}</span><b>${esc(a.name)}</b></a>${ffHtml({ id: a.id })}${alerts ? `<a class="btn btn--gh btn--xs" href="${esc(alerts + (/\?/.test(alerts) ? '&' : '?') + 'start=' + a.id)}" target="_blank" rel="noopener">Alerts</a>` : '<a class="btn btn--gh btn--xs" href="#" data-link="alerts" data-soon="1">Alerts</a>'}</li>`).join('')}</ul>
-    <p class="fine">${votes.remote ? 'Votes count on the public board.' : 'Votes are kept in this browser until the engine counts them.'} Alerts post each live fill to a Telegram chat${alerts ? '' : ' once the alerts chat is linked'}.</p>`;
+    <p class="fine">${votes.remote ? 'Votes count on the public board.' : 'Votes are kept in this browser until the engine counts them.'} ${alerts ? 'Alerts arrive in a private chat with the Gweihood bot, 15 min after each fill. Holders get them the moment a fill is signed: link the chat to this account.' : 'Alerts open once the Gweihood bot is live.'}</p>
+    ${alerts ? `<div class="db-tg" data-tgbox>${S.tg ? `<a class="btn btn--line btn--xs" href="${esc(alerts + (/\?/.test(alerts) ? '&' : '?') + 'start=' + S.tg)}" target="_blank" rel="noopener">Open the bot to finish</a><span class="fine">One tap in Telegram. The code works for 15 min.</span>` : '<button class="btn btn--gh btn--xs" type="button" data-tglink>Link Telegram</button><span class="fine">One signed message to sign in, no transaction.</span>'}</div>` : ''}`;
+}
+async function tgLink(btn) {
+  if (S.busy) return; S.busy = true; btn.disabled = true;
+  try {
+    await A.ensure('Sign in to link your Telegram alerts to this account.');
+    const j = await X.api('/tg/link', { method: 'POST', body: {}, auth: true, fallback: false });
+    S.tg = j && j.start; paintFollows();
+  } catch (e) {
+    const m = e && (e.code === 4001 || e.code === 'CLOSED' || /reject|denied/i.test(e.message || '')) ? 'Cancelled. Nothing was sent.' : (e && e.message) || 'Could not link right now.';
+    HD.toast(m); btn.disabled = false;
+  }
+  S.busy = false;
 }
 
 function boot() {
   wireVotes(D.body, paintFollows);
   D.addEventListener('click', async (e) => {
+    const tl = e.target.closest('[data-tglink]'); if (tl && !tl.disabled) { e.preventDefault(); tgLink(tl); return; }
     if (e.target.closest('[data-connect]')) { e.preventDefault(); await A.openConnect(); return; }
     if (e.target.closest('[data-logout]')) { e.preventDefault(); await W.logout(); HD.toast('Logged out. Your wallet is disconnected from Gweihood.'); return; }
     if (e.target.closest('[data-switch]')) { e.preventDefault(); const ok = await W.switchChain(); if (!ok) HD.toast('Your wallet did not switch. Open it and pick Robinhood Chain.'); paintWallet(); return; }

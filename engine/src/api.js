@@ -753,6 +753,7 @@ async function route(request, env, ctx, p) {
         if (tgOn(env)) ctx.waitUntil(tgFlush(env).catch(() => {}));
         return J(r);
       }
+      case '/api/tg/fanout': limit('tgfan|' + ip, 10, 60000); return J(await tgFanout(env));
       case '/api/markets': return J(await apiMarkets());
       case '/api/candles': return J(await apiCandles(env, url));
       case '/api/funding': return J(await apiFunding(url));
@@ -803,6 +804,7 @@ async function route(request, env, ctx, p) {
       case '/api/auth/verify': return J(await apiVerify(env, request, body));
       case '/api/auth/logout': return J(await apiLogout(env, request));
       case '/api/wallets/link': return J(await apiLink(env, request, body));
+      case '/api/tg/link': limit('tglink|' + ip, 10, 60000); return J(await apiTgLink(env, request));
       case '/api/wallets/unlink': return J(await apiUnlink(env, request, body));
       case '/api/beat/pick': return J(await apiBeatPick(env, request, body, ctx));
       case '/api/back/nonce': return J(await apiBackNonce(env, request, body));

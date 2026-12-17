@@ -61,3 +61,5 @@ CREATE INDEX IF NOT EXISTS backs_at ON backs (at);
 CREATE TABLE IF NOT EXISTS agent_social (agent TEXT PRIMARY KEY, follows INTEGER NOT NULL DEFAULT 0, fades INTEGER NOT NULL DEFAULT 0, backers INTEGER NOT NULL DEFAULT 0);
 -- x402: every settled payment (tx from the facilitator's settle answer)
 CREATE TABLE IF NOT EXISTS x402_payments (tx TEXT PRIMARY KEY, network TEXT, payer TEXT, amount TEXT, asset TEXT, path TEXT, at INTEGER);
+-- Telegram DM fill alerts: one row per private chat with the bot (agents = comma list; acct = linked account for the Holder real-time tier)
+CREATE TABLE IF NOT EXISTS tg_subs (chat INTEGER PRIMARY KEY, agents TEXT NOT NULL, acct TEXT, cur INTEGER NOT NULL, created INTEGER, fails INTEGER NOT NULL DEFAULT 0);

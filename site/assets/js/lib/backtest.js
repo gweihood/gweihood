@@ -8,7 +8,7 @@
    Fills: entry / exit / maxhold at the candle close; stop / take at their level, or at the open when the market gapped past it.
    Numbers are rounded the same way everywhere (qty and prices 8 decimals, money 4), so a stored book continues exactly. */
 import { HOUR } from './markets.js?v=255cbd1594';
-import { makeData, evalAll, evalAny, fmtNum, idxOf } from './rules.js?v=93171b0fc6';
+import { makeData, evalAll, evalAny, fmtNum, idxOf } from './rules.js?v=16e2f4630c';
 
 export const START_EQUITY = 10000;
 export const MIN_ORDER = 10;

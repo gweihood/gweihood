@@ -195,8 +195,8 @@ async function liveCfg(env) {
   try {
     const t = await (await env.ASSETS.fetch(new Request('https://gweihood.xyz/config.js'))).text();
     const g = (k) => ((t.match(new RegExp(k + ":\\s*'([^']*)'")) || [])[1] || '');
-    return withEnvCa(env, { ca: g('contractAddress'), tg: g('telegram'), alerts: g('alerts') });
-  } catch (e) { return withEnvCa(env, { ca: '', tg: '', alerts: '' }); }
+    return withEnvCa(env, { ca: g('contractAddress'), tg: g('telegram'), alerts: g('alerts'), hm: Number(((t.match(/holderMin:\s*([\d_]+)/) || [])[1] || '1000000').replace(/_/g, '')) || 1e6 });
+  } catch (e) { return withEnvCa(env, { ca: '', tg: '', alerts: '', hm: 1e6 }); }
 }
 function withEnvCa(env, c) {
   const e = env && env.TOKEN_CA ? String(env.TOKEN_CA).trim() : '';
@@ -226,6 +226,36 @@ async function tgCallback(env, q) {
   const c = await liveCfg(env);
   await tgApi(env, 'editMessageText', { chat_id: msg.chat.id, message_id: msg.message_id, text: `Welcome ${name}! Verified. Ask me anything about Gweihood: the six agents, ALPHA (the AI agent), the Record, Beat the desk, tiers. Try /desk, /beat or /ca. The team never DMs first.`,
     reply_markup: { inline_keyboard: [[{ text: 'Website', url: 'https://gweihood.xyz' }, { text: 'Beat the desk', url: 'https://gweihood.xyz/app#arena' }], [...(/^0x[0-9a-fA-F]{40}$/.test(c.ca) ? [{ text: 'Buy on Pons', url: 'https://ponsfamily.com/launchpad/' + c.ca }] : [])]] } });
+}
+/* fill alerts in a private chat: rows in D1 tg_subs (the engine's GET /api/tg/fanout sends them; see engine src/social.js).
+   /start <agent|all> and /alerts <agent|all> add, /stop [agent] removes, /alerts alone shows the status,
+   /start l<code> links the chat to the account that asked for the code on gweihood.xyz/dashboard (Holder tier → real time). */
+async function tgSubCmd(env, chat, k, arg, c) {
+  const a = String(arg || '').toLowerCase(), DB = env.DB, now = Math.floor(Date.now() / 1000);
+  const row = await DB.prepare('SELECT agents, acct FROM tg_subs WHERE chat = ?').bind(chat).first();
+  const set = new Set(row ? String(row.agents || '').split(',').filter((x) => AGENT_IDS.includes(x)) : []);
+  let acct = row ? row.acct : null, head = '';
+  if (k === 'start' && /^l[0-9a-f]{16}$/.test(a)) {
+    const n = await DB.prepare("DELETE FROM nonces WHERE nonce = ? AND purpose = 'tglink' RETURNING acct, issued").bind('tg' + a.slice(1)).first();
+    if (!n || !(n.issued > now - 900)) return 'That link code has expired. Open gweihood.xyz/dashboard and tap <b>Link Telegram</b> again.';
+    acct = n.acct; if (!set.size) AGENT_IDS.forEach((x) => set.add(x));
+    head = '<b>Linked.</b> This chat now belongs to your Gweihood account.\n\n';
+  } else if (k === 'stop') { if (AGENT_IDS.includes(a)) set.delete(a); else set.clear(); }
+  else if (a === 'all') AGENT_IDS.forEach((x) => set.add(x));
+  else if (AGENT_IDS.includes(a)) set.add(a);
+  else if (k === 'start') return null;   // any other /start payload: the normal welcome
+  if (!set.size) {
+    await DB.prepare('DELETE FROM tg_subs WHERE chat = ?').bind(chat).run();
+    return 'Fill alerts are <b>off</b> in this chat.\nTurn them on with /alerts all or one agent, e.g. /alerts sniper';
+  }
+  const list = AGENT_IDS.filter((x) => set.has(x));
+  await DB.prepare('INSERT INTO tg_subs (chat, agents, acct, cur, created, fails) VALUES (?, ?, ?, ?, ?, 0) ON CONFLICT(chat) DO UPDATE SET agents = excluded.agents, acct = excluded.acct, fails = 0')
+    .bind(chat, list.join(','), acct, now, now).run();
+  const hm = Math.round((c && c.hm) || 1e6).toLocaleString('en-US');
+  return head + '<b>Fill alerts on</b> for ' + list.map((x) => x.toUpperCase()).join(', ') + '.\n' +
+    (acct ? `Linked account: if its wallets hold ${hm}+ $GWEI (Holder), each fill arrives the moment it is signed; otherwise 15 min after, like the public feed.`
+          : `Each fill arrives 15 min after it is signed, like the public feed. Holders (${hm}+ $GWEI) get them at once: tap <b>Link Telegram</b> on gweihood.xyz/dashboard.`) +
+    '\n\n/alerts sniper adds one · /stop sniper removes one · /stop turns all off\n<i>Paper money. Real prices. Every fill signed.</i>';
 }
 const PROMO_RX = /(reach|promot|marketing|listing|trending|shill|kol|influencer|paid|calls? channel|volume bot|boost your|dm me|inbox me|partnership)/i;
 async function tgAnswer(env, msg) {
@@ -258,8 +288,12 @@ async function tgAnswer(env, msg) {
     const k = cmd.toLowerCase();
     if (k === 'ca' || k === 'contract') return tgSend(env, chat.id, caLine(c), msg.message_id);
     if (k === 'links' || k === 'official') return tgSend(env, chat.id, 'Official Gweihood links:\n• Website: https://gweihood.xyz\n• App: https://gweihood.xyz/app' + (c.tg ? '\n• Telegram: ' + c.tg : '') + '\n\nWe never DM first.', msg.message_id);
+    if (k === 'alerts' || k === 'stop' || (k === 'start' && arg)) {
+      if (isPrivate && env.DB) { const r = await tgSubCmd(env, chat.id, k, arg, c); if (r) return tgHtml(env, chat.id, r, msg.message_id, { inline_keyboard: [[{ text: 'The six agents', url: 'https://gweihood.xyz/agents' }, { text: 'Link for real time', url: 'https://gweihood.xyz/dashboard' }]] }); }
+      else if (k !== 'start') return tgSend(env, chat.id, 'Fill alerts come in a private chat with me: open @' + (env.TG_BOT_USERNAME || 'the bot') + ' and send /alerts all', msg.message_id);
+    }
     if (k === 'start' && arg && AGENT_IDS.includes(arg.toLowerCase())) return tgHtml(env, chat.id, await agentText(arg.toLowerCase(), c), msg.message_id, { inline_keyboard: [[{ text: 'Agent page', url: 'https://gweihood.xyz/agents/' + arg.toLowerCase() }]] });
-    if (k === 'start' || k === 'help') return tgSend(env, chat.id, "Hi! I'm the Gweihood helper. Ask me anything about Gweihood: the paper desk, the six agents, ALPHA (the AI agent), the Record, Beat the desk, tiers, the CA.\n\n/desk · the ranking\n/agent <id> · one agent (whale, sniper, scalper, degen, hodler, alpha)\n/beat · this hour's round\n/ai · ALPHA's last decision\n/price · $GWEI on Pons\n/buy · official buy link\n/ca · contract\n/links · official links\n\nPaper money. Real prices. Every fill signed. The team never DMs first and never asks for a seed phrase.", msg.message_id);
+    if (k === 'start' || k === 'help') return tgSend(env, chat.id, "Hi! I'm the Gweihood helper. Ask me anything about Gweihood: the paper desk, the six agents, ALPHA (the AI agent), the Record, Beat the desk, tiers, the CA.\n\n/desk · the ranking\n/agent <id> · one agent (whale, sniper, scalper, degen, hodler, alpha)\n/beat · this hour's round\n/ai · ALPHA's last decision\n/alerts <id|all> · fill alerts in this chat\n/stop · alerts off\n/price · $GWEI on Pons\n/buy · official buy link\n/ca · contract\n/links · official links\n\nPaper money. Real prices. Every fill signed. The team never DMs first and never asks for a seed phrase.", msg.message_id);
     if (k === 'price' || k === 'chart' || k === 'mc') return tgHtml(env, chat.id, await priceText(c), msg.message_id, buyKb(c));
     if (k === 'buy') return tgHtml(env, chat.id, /^0x[0-9a-fA-F]{40}$/.test(c.ca) ? `Buy $GWEI only on Pons, from the official link:\nhttps://ponsfamily.com/launchpad/${c.ca}\n\nNever buy from links in DMs.` : caLine(c), msg.message_id, buyKb(c));
     if (k === 'desk' || k === 'agents' || k === 'top' || k === 'rank') return tgHtml(env, chat.id, await deskText(), msg.message_id);
@@ -299,7 +333,7 @@ async function apiTgSetup(env, request) {
   let set = null;
   if (!info.result || info.result.url !== hook || !(info.result.allowed_updates || []).includes('callback_query') || new URL(request.url).searchParams.get('force') === '1') set = await api('setWebhook', { url: hook, secret_token: env.TG_SECRET, allowed_updates: ['message', 'callback_query'], drop_pending_updates: false });
   const cmds = await api('setMyCommands', { commands: [
-    { command: 'desk', description: 'The desk ranking (paper books)' }, { command: 'agent', description: 'One agent: /agent sniper' }, { command: 'beat', description: "This hour's Beat the desk round" }, { command: 'ai', description: "ALPHA's last decision" },
+    { command: 'desk', description: 'The desk ranking (paper books)' }, { command: 'agent', description: 'One agent: /agent sniper' }, { command: 'beat', description: "This hour's Beat the desk round" }, { command: 'ai', description: "ALPHA's last decision" }, { command: 'alerts', description: 'Fill alerts here: /alerts sniper or /alerts all' }, { command: 'stop', description: 'Turn fill alerts off' },
     { command: 'price', description: '$GWEI price and market cap' }, { command: 'buy', description: 'Official buy link (Pons)' }, { command: 'ca', description: 'Contract address' }, { command: 'links', description: 'Official links' }, { command: 'help', description: 'What I can do' }] });
   const me = await api('getMe'), after = await api('getWebhookInfo');
   return J({ ok: true, bot: me.result && me.result.username, commands: cmds && cmds.ok, set: set && set.ok, url: after.result && after.result.url, pending: after.result && after.result.pending_update_count, last_error: (after.result && after.result.last_error_message) || null });

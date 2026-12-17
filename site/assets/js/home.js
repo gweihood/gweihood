@@ -109,10 +109,22 @@ function paintDesk() {
   });
   $('[data-desk-feed]').textContent = feedLine(d.feed) || 'Paper desk · UTC';
 }
+function agentOfWeek() {   // the best 7-day paper return among the house agents (real numbers from /api/desk)
+  const el = $('[data-aow]'); if (!el || !S.desk || S.demo) return;
+  const rows = (S.desk.agents || []).filter((a) => a.house !== false).map((a) => ({ a, p: pnl7(a) })).filter((x) => x.p && x.p.pct != null && Number.isFinite(x.p.pct));
+  if (!rows.length) return;
+  rows.sort((x, y) => y.p.pct - x.p.pct);
+  const { a, p } = rows[0], st = a.stats || {};
+  el.href = agHref(a.id);
+  $('[data-aow-n]', el).textContent = agName(a);
+  const v = $('[data-aow-v]', el); v.textContent = fmt.pct(p.pct, 2); v.className = 'aow__v mono ' + cls(p.pct);
+  $('[data-aow-s]', el).textContent = [a.strategy || (a.ai ? 'AI decisions' : ''), (st.trades != null ? st.trades + ' fills' : ''), p.label === '7D' ? '' : 'since start', a.replay ? 'incl. replay hours' : ''].filter(Boolean).join(' · ');
+  el.hidden = false;
+}
 async function loadDesk() {
   try {
     S.desk = await getDesk(); S.demo = !!S.desk.__example || HD.isExample();
-    paintDesk(); proofStrip(); heroNote(); trader();
+    paintDesk(); proofStrip(); heroNote(); trader(); agentOfWeek();
     if (crystal) crystal.setAgents((S.desk.agents || []).filter((a) => a.house !== false).map((a) => agName(a)).slice(0, 6).sort((a, b) => HOUSE.indexOf(a.toLowerCase()) - HOUSE.indexOf(b.toLowerCase())));
   } catch (e) {
     $('[data-desk-rows]').innerHTML = `<tr class="is-err"><td colspan="9">${esc(e.message || 'The desk is not reachable right now.')} It retries by itself.</td></tr>`;
@@ -212,7 +224,7 @@ async function loadCurve() {
 function tokenLoop() {
   $$('[data-holder-min]').forEach((el) => { el.textContent = fmt.int(CFG.holderMin || 1000000); });
   $$('[data-delay-min]').forEach((el) => { el.textContent = CFG.feedDelayMin || 15; });
-  $('[data-buyback-pct]').textContent = CFG.buybackPct == null ? 'set at launch' : CFG.buybackPct + '% of claimed creator fees';
+  $('[data-buyback-pct]').textContent = CFG.buybackPct == null ? 'set at launch' : CFG.buybackPct === 0 ? 'none promised' : CFG.buybackPct + '% of claimed creator fees';
   const exp = (CFG.explorer || 'https://robinhoodchain.blockscout.com').replace(/\/$/, '');
   const ff = (CFG.feeFlow || []).slice().sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
   if (ff.length) $('[data-fees]').innerHTML = ff.slice(0, 4).map((f) => `<li><span>${esc(f.kind === 'buyback' ? 'BUYBACK' : 'CLAIM')}</span><span>${f.eth != null ? Number(f.eth).toFixed(4) + ' ETH' : ''}${f.tokens ? ' → ' + fmt.int(f.tokens) + ' $GWEI' : ''}</span><a href="${exp}/tx/${esc(f.tx)}" target="_blank" rel="noopener noreferrer">${esc(fmt.day(f.at))} ↗</a></li>`).join('');

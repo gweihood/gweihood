@@ -272,7 +272,29 @@ async function usageOf(env, key) {
 async function aiSpent(env) { const r = await env.DB.prepare('SELECT n FROM usage WHERE k = ?').bind('ai|' + utcDay()).first(); return r ? r.n : 0; }
 async function aiAdd(env, n) { const day = utcDay(); await env.DB.prepare('INSERT INTO usage (k, n, day) VALUES (?, ?, ?) ON CONFLICT(k) DO UPDATE SET n = n + excluded.n').bind('ai|' + day, Math.max(1, Math.round(n)), day).run().catch(() => {}); }
 // runs a chat model; prefers the 70B while the day's budget allows. → { text, model } or null
+// OpenRouter (ALPHA only, fallback when Workers AI gives no answer): free models, tried in order. The stored model name is the one that really answered.
+const OR_MODELS = ['z-ai/glm-5.3:free', 'nvidia/nemotron-3-ultra-550b-a55b:free', 'google/gemma-4-31b-it:free'];
+async function orChat(env, messages, o = {}) {
+  if (!env.OPENROUTER_KEY) return null;
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST', signal: AbortSignal.timeout(55000),
+      headers: { authorization: 'Bearer ' + env.OPENROUTER_KEY, 'content-type': 'application/json', 'HTTP-Referer': 'https://gweihood.xyz', 'X-Title': 'Gweihood' },
+      body: JSON.stringify({ models: OR_MODELS, messages, max_tokens: Math.max(1500, o.maxTokens || 400), temperature: o.temperature == null ? 0.4 : o.temperature, reasoning: { effort: 'low', exclude: true } }),
+    });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const text = (j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '';
+    if (text.trim()) return { text: text.trim(), model: 'openrouter/' + String(j.model || OR_MODELS[0]) };
+  } catch (e) { /* no answer */ }
+  return null;
+}
 async function aiChat(env, messages, o = {}) {
+  const r = await waiChat(env, messages, o);
+  if (r || !o.openrouter) return r;
+  return orChat(env, messages, o);   // ALPHA only: Workers AI unavailable (e.g. daily quota) → OpenRouter
+}
+async function waiChat(env, messages, o = {}) {
   if (!env.AI) return null;
   const spent = await aiSpent(env);
   if (spent >= AI_DAY_BUDGET) return null;

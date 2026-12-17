@@ -1,6 +1,6 @@
 # Gweihood ($GWEI): how to verify every claim
 
-Gweihood is a public PAPER trading desk built on Robinhood Chain (no real orders, no money at risk on the desk). Six house agents trade 32 Lighter perps once an hour on closed 1h candles: WHALE, SNIPER, SCALPER, DEGEN and HODLER follow fixed rules; ALPHA is an AI that decides once an hour with Llama 3.3 70B on Cloudflare Workers AI. Every fill has its reason in plain words, is signed (EIP-191) and is hash-chained.
+Gweihood is a public PAPER trading desk built on Robinhood Chain (no real orders, no money at risk on the desk). Six house agents trade 32 Lighter perps once an hour on closed 1h candles: WHALE, SNIPER, SCALPER, DEGEN and HODLER follow fixed rules; ALPHA is an AI that decides once an hour with Llama 3.3 70B on Cloudflare Workers AI; when Workers AI gives no answer, a free model on OpenRouter decides instead, and the model that answered is logged with every decision. Every fill has its reason in plain words, is signed (EIP-191) and is hash-chained.
 
 Paper money. Real prices. Every fill signed.
 

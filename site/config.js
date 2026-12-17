@@ -40,7 +40,7 @@ window.GWEIHOOD = {
   //   { kind: 'claim' | 'buyback', at: '2026-12-20T14:00:00Z', eth: 0.12, tokens: 0, tx: '0x…' }
   // buybackPct: the share of claimed creator fees used for buybacks. null = "set at launch". Never guessed.
   feeFlow: [],
-  buybackPct: null,
+  buybackPct: 0,   // 0 = no fixed share promised (dev decision 17 Dec); any manual buyback is still listed in feeFlow with its tx
 
   // Roadmap 02: one row per item. status: 'queued' | 'building' | 'shipped'. An item is 'shipped' ONLY when its proof link is live.
   roadmap: [
@@ -67,10 +67,10 @@ window.GWEIHOOD = {
 
   links: {
     x: 'https://x.com/gweihood',          // https://x.com/<handle> — set by launch.py x=
-    telegram: '',   // https://t.me/<channel>
+    telegram: 'https://t.me/gweihood',   // the official channel (chat: t.me/gweihoodchat)
     github: 'https://github.com/gweihood/gweihood',     // public since 17 Dec
     npm: '',        // https://www.npmjs.com/package/gweihood once published
-    alerts: '',     // https://t.me/<alerts bot> for fill alerts (pages add ?start=<agent>)
+    alerts: 'https://t.me/gweihood_bot',     // the Gweihood bot for fill alerts (pages add ?start=<agent>)
     pons: '',       // empty = automatic: https://ponsfamily.com/launchpad/<CA>
   },
 

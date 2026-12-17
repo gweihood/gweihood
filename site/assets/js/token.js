@@ -27,7 +27,7 @@ function feeFlow() {
   const box = $('[data-fees]'); if (!box) return;
   const rows = (CFG.feeFlow || []).slice().sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const pct = CFG.buybackPct;
-  const p = $('[data-buyback]'); if (p) p.innerHTML = pct == null ? '<span class="tk-tbd">set at launch</span>' : esc(pct) + '%';
+  const p = $('[data-buyback]'); if (p) p.innerHTML = pct == null ? '<span class="tk-tbd">set at launch</span>' : pct === 0 ? 'none promised' : esc(pct) + '%';
   const claimed = rows.filter((r) => r.kind === 'claim').reduce((s, r) => s + (Number(r.eth) || 0), 0);
   const bought = rows.filter((r) => r.kind === 'buyback').reduce((s, r) => s + (Number(r.eth) || 0), 0);
   const c = $('[data-claimed]'); if (c) c.textContent = claimed ? claimed.toFixed(4) + ' ETH' : '0 ETH';

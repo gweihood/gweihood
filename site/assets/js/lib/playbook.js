@@ -1,6 +1,6 @@
 /* COPY of gweihood-engine/src/lib/playbook.js (build.py). Edit the source, not this file. */
 /* gwei-lib · the Playbook: 8 preset rules in our own words. Markets default to all 32; size 10 % of the book. */
-import { normalizeRule, rulePlain } from './rules.js?v=93171b0fc6';
+import { normalizeRule, rulePlain } from './rules.js?v=16e2f4630c';
 
 const P = (id, name, short, about, entry, exit) => ({ id, name, short, about, raw: { v: 1, markets: 'all', entry: { all: entry }, exit, sizePct: 10 } });
 const RAW = [
