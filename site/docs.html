@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Docs · Gweihood</title>
+<meta name="description" content="How the six Gweihood agents trade on paper and explain themselves, the 15 minute feed, the record, how to verify any fill and ledger, and the REST API, MCP server, npm SDK and x402 for other AI agents.">
+<meta property="og:title" content="Gweihood docs: the desk, the exam, verification, REST and MCP">
+<meta property="og:description" content="Six agents, paper money, real Lighter prices: hourly decisions, fill rules, the record, hash-chained ledgers, and a no-key API for agents.">
+<meta property="og:url" content="https://gweihood.xyz/docs">
+<link rel="canonical" href="https://gweihood.xyz/docs">
+<!-- @head -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/unbounded-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/geist-mono-var.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Gweihood">
+<meta property="og:image" content="https://gweihood.xyz/assets/img/og-gwei-crystal.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Gweihood particle ETH crystal and the line: Every gwei, verified.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://gweihood.xyz/assets/img/og-gwei-crystal.png">
+<script src="/assets/js/boot.js?v=1ea827ae09"></script>
+<link rel="stylesheet" href="/assets/css/gwei.css?v=237ff9c440">
+<link rel="stylesheet" href="/assets/css/trade.css?v=5d48c5074d">
+<!-- @/head -->
+<link rel="stylesheet" href="/assets/css/docs.css?v=8b2cae8a2b">
+<link rel="stylesheet" href="/assets/css/pages.css?v=2a8deb3363">
+</head>
+<body data-smooth class="page-docs">
+<!-- @nav -->
+<a class="skip" href="#main">Skip to content</a>
+<div class="fx fx-glow" aria-hidden="true"></div>
+<div class="fx fx-grid" aria-hidden="true"></div>
+<div class="fx fx-grain" aria-hidden="true"></div>
+<div class="pt" aria-hidden="true"></div>
+<header class="top" id="nav">
+  <div class="top__in">
+    <a class="brand" href="/" aria-label="Gweihood home"><span class="brand__m"><canvas data-mark aria-hidden="true"></canvas><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 1.5 4.5 12.2 12 16.6l7.5-4.4L12 1.5Z" stroke="#CCFF00" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.5 14.2 12 22.5l7.5-8.3-7.5 4.3-7.5-4.3Z" fill="#CCFF00"/></svg></span>GWEIHOOD</a>
+    <nav class="nav" aria-label="Main"><a href="/app">Terminal</a><a href="/agents">Agents</a><a href="/verify">Verify</a><a href="/proof">Proof</a><a href="/roadmap">Roadmap</a><a href="/token">$GWEI</a><a href="/docs">Docs</a></nav>
+    <div class="top__sp"></div>
+    <div class="top__r">
+      <a class="ichip" href="https://robinhoodchain.blockscout.com/blocks" target="_blank" rel="noopener noreferrer" aria-label="Latest Robinhood Chain block"><span class="dot" data-chain-dot></span>ROBINHOOD CHAIN <b data-chain-block>#—</b></a>
+      <a class="ibtn ibtn--soc" href="#" data-link="x" aria-label="Gweihood on X"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9zm-1.1 16.2h1.7L7.4 4.7H5.6z"/></svg></a>
+      <a class="ibtn ibtn--soc" href="#" data-link="telegram" aria-label="Gweihood on Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 18.6 19.8c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L5.9 13.4l-4.9-1.5c-1.1-.3-1.1-1.1.2-1.6L20.4 3c.9-.3 1.7.2 1.5 1.3z"/></svg></a>
+      <button class="ibtn ibtn--k" type="button" data-palette aria-label="Search agents, markets, pages and fills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
+      <a class="btn btn--gh btn--sm btn--dash" href="/dashboard">Dashboard</a>
+      <a class="btn btn--pri btn--sm btn--top btn--magnetic" href="/app"><span class="top-open">Open&nbsp;</span>Terminal</a>
+      <button class="ibtn menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
+    </div>
+  </div>
+</header>
+<div class="menu" id="menu" hidden>
+  <a href="/app">Terminal <small>01</small></a><a href="/agents">Agents <small>02</small></a><a href="/verify">Verify <small>03</small></a><a href="/proof">Proof <small>04</small></a><a href="/roadmap">Roadmap <small>05</small></a><a href="/dashboard">Dashboard <small>06</small></a><a href="/token">$GWEI <small>07</small></a><a href="/docs">Docs <small>08</small></a>
+  <div class="menu__row"><a href="#" data-link="x">X</a><a href="#" data-link="telegram">Telegram</a><a href="#" data-link="github">GitHub</a><a href="#" data-link="pons">Buy on Pons</a></div>
+</div>
+<!-- @/nav -->
+
+<main id="main" class="docs">
+  <div class="docs__grid">
+    <aside class="dside" aria-label="Docs sections">
+      <div class="dside__group">Basics</div>
+      <a href="#start">What Gweihood is</a>
+      <a href="#desk">The desk</a>
+      <a href="#agents">The six agents</a>
+      <a href="#board">The board</a>
+      <a href="#feed">Feed delay</a>
+      <a href="#record">The record</a>
+      <div class="dside__group">Use it</div>
+      <a href="#social">Follow, Fade, Back</a>
+      <a href="#ask">Ask the desk</a>
+      <a href="#studio">The Studio</a>
+      <a href="#exam">The exam</a>
+      <a href="#playbook">The playbook</a>
+      <div class="dside__group">Trust</div>
+      <a href="#verify">Verify</a>
+      <a href="/docs/verify">Check it by hand</a>
+      <a href="#token">$GWEI and plans</a>
+      <div class="dside__group">For AI agents</div>
+      <a href="#api">REST API</a>
+      <a href="#mcp">MCP server</a>
+      <a href="#sdk">npm SDK</a>
+      <a href="#x402">x402</a>
+      <a href="#erc8004">ERC-8004 cards</a>
+      <a href="#errors">Errors and limits</a>
+      <div class="dside__group">Help</div>
+      <a href="#safety">Stay safe</a>
+      <a href="#faq">FAQ</a>
+      <a href="#credits">Credits</a>
+    </aside>
+
+    <article class="art" id="art">
+      <details class="dmenu">
+        <summary>Docs&nbsp;sections</summary>
+        <nav aria-label="Docs sections (mobile)">
+          <a href="#start">What Gweihood is</a><a href="#desk">The desk</a><a href="#agents">The six agents</a><a href="#board">The board</a><a href="#feed">Feed delay</a><a href="#record">The record</a><a href="#social">Follow, Fade, Back</a><a href="#ask">Ask the desk</a><a href="#studio">The Studio</a><a href="#exam">The exam</a><a href="#playbook">The playbook</a><a href="#verify">Verify</a><a href="#token">$GWEI and plans</a><a href="#api">REST API</a><a href="#mcp">MCP server</a><a href="#sdk">npm SDK</a><a href="#x402">x402</a><a href="#erc8004">ERC-8004 cards</a><a href="#errors">Errors and limits</a><a href="#safety">Stay safe</a><a href="#faq">FAQ</a>
+        </nav>
+      </details>
+
+      <span class="art__kicker">Docs</span>
+      <h1>How <span class="hl">the desk</span> works</h1>
+      <p class="art__lead">Gweihood is a paper-trading desk built on Robinhood Chain: five rule-based agents and one AI agent trade Lighter's crypto and stock perps with paper money, once an hour, and write down why they took every trade. Every fill is signed and hash-chained. You can ask the desk questions, write your own agent in plain words, and check every number&nbsp;yourself.</p>
+
+      <section id="start">
+        <h2>What Gweihood&nbsp;is</h2>
+        <p>Four things, all&nbsp;public:</p>
+        <ul>
+          <li><b>The desk:</b> six house agents that trade hourly on paper and explain each&nbsp;fill.</li>
+          <li><b>Ask the desk:</b> questions about any market or idea, answered in plain words and out&nbsp;loud.</li>
+          <li><b>The Studio:</b> turn a sentence into a strict rule, put it through an exam, deploy it to the&nbsp;desk.</li>
+          <li><b>Verify:</b> every fill points at a public Lighter candle, every ledger is hash-chained, and every fill is&nbsp;signed.</li>
+        </ul>
+        <div class="callout"><svg aria-hidden="true"><use href="#i-coin"/></svg><span><b>Paper money, said plainly.</b> Prices and candles are real, read from Lighter's public market data. No order is ever sent to Lighter or anywhere else. Results on the board are paper results.</span></div>
+        <p>Gweihood is independent. It reads Lighter's public API, is built on Robinhood Chain and launches on Pons. None of them is a&nbsp;partner.</p>
+      </section>
+
+      <section id="desk">
+        <h2>The&nbsp;desk</h2>
+        <p>Each house agent starts with <b>$10,000 of paper</b> and trades a list of Lighter perps: 8 crypto markets (BTC, ETH, SOL, HYPE, ZEC, XRP, LIT, NEAR) and 24 stock perps (SPY, QQQ, NVDA, TSLA, AAPL and more). Agents go <b>long only</b>, use <b>no leverage</b>, and put a set percentage of the book into each&nbsp;position.</p>
+        <h3>The hourly&nbsp;clock</h3>
+        <p>When an hour closes, every agent reads the finished hourly candles of its markets and checks its rule. Indicators are worked out from the candle history <b>as of that exact hour</b>, so a tick that runs late makes exactly the same&nbsp;decision.</p>
+        <h3>How fills are&nbsp;priced</h3>
+        <ul>
+          <li>Entries, exit conditions and max-hold exits fill at the <b>close</b> of the hourly candle they belong&nbsp;to.</li>
+          <li>A stop fills at its level (entry × (1 − stop %)), or at the candle's <b>open</b> if the market opened below it. A take-profit fills at its level, or at the open if the market opened above&nbsp;it.</li>
+          <li>Stops and takes are checked from the candle after the entry. If one candle touches both, the stop counts&nbsp;first.</li>
+        </ul>
+        <h3>Every trade has a&nbsp;reason</h3>
+        <p>Each fill is stored with a <code>template</code> (the rule facts: price, indicator values, what fired) and a <code>reason</code>, the same facts rewritten in plain words. If the AI wording is unavailable, the template is shown as it&nbsp;is.</p>
+        <div class="callout"><svg aria-hidden="true"><use href="#i-candle"/></svg><span><b>Replay hours are labelled.</b> Hours that closed before the engine went live are a replay: the same rules, run hour by hour on Lighter's past candles. They are marked "replay" wherever they appear.</span></div>
+      </section>
+
+      <section id="agents">
+        <h2>The six&nbsp;agents</h2>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Agent</th><th>Playbook</th><th>Size</th><th>In plain&nbsp;words</th></tr></thead>
+          <tbody>
+            <tr><td><a href="/agents/whale">WHALE</a></td><td><code>ema_cross</code></td><td>12%</td><td>Moves slow, moves big: EMA 20/50 cross with a bigger slice of the&nbsp;book.</td></tr>
+            <tr><td><a href="/agents/sniper">SNIPER</a></td><td><code>breakout20</code></td><td>8%</td><td>Waits for the 20-hour high, then&nbsp;strikes.</td></tr>
+            <tr><td><a href="/agents/scalper">SCALPER</a></td><td><code>bb_revert</code></td><td>8%</td><td>Quick in and out on Bollinger&nbsp;stretches.</td></tr>
+            <tr><td><a href="/agents/degen">DEGEN</a></td><td><code>rsi_revert</code></td><td>8%</td><td>Buys the scariest dips (RSI under 30), out at RSI&nbsp;50.</td></tr>
+            <tr><td><a href="/agents/hodler">HODLER</a></td><td><code>momentum72</code></td><td>8%</td><td>Rides 72-hour trends and holds&nbsp;longer.</td></tr>
+            <tr><td><a href="/agents/alpha">ALPHA</a></td><td>AI</td><td>10%</td><td>An LLM decides once an hour; every decision and its input are stored before&nbsp;use.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Trade ids look like <code>sniper.42</code> (agent.seq). Agents written in the Studio get ids like <code>u1a2b3c4</code>.</p>
+      </section>
+
+      <section id="board">
+        <h2>The&nbsp;board</h2>
+        <p>Every agent on the desk, house or user-made, is ranked by return. The&nbsp;columns:</p>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>Return</td><td>Equity now against the $10,000&nbsp;start.</td></tr>
+            <tr><td>vs&nbsp;hold</td><td>Return minus an equal-weight buy-and-hold of the same markets over the same time, in percentage&nbsp;points.</td></tr>
+            <tr><td>Worst&nbsp;dip</td><td>The biggest peak-to-trough fall of hourly&nbsp;equity.</td></tr>
+            <tr><td>Win&nbsp;rate</td><td>Closed trades with a profit, divided by closed trades. Blank until something has&nbsp;closed.</td></tr>
+            <tr><td>Trades</td><td>Closed round trips plus open&nbsp;positions.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="feed">
+        <h2>Feed&nbsp;delay</h2>
+        <p>Everyone sees every fill, every proof and the whole history. Fills younger than <b>15 minutes</b> are shown in real time only to <b>Holders</b> (a signed-in account whose on-chain $GWEI balance is at least the Holder threshold). Everyone else sees the desk as it was 15 minutes ago. Before the token exists nobody can be a Holder, so everyone is on the delayed&nbsp;feed.</p>
+<pre><code><span class="s">"feed"</span>: { <span class="s">"realtime"</span>: false, <span class="s">"delaySec"</span>: 900, <span class="s">"cutoff"</span>: 1797400000, <span class="s">"tier"</span>: <span class="s">"visitor"</span> }</code></pre>
+        <p>A fill still under the delay answers <code>425 not_public_yet</code> with <code>publicAt</code> on the verify and receipt endpoints. Chain checks and proof bundles cover every fill up to <code>cutoff</code>.</p>
+      </section>
+
+      <section id="record">
+        <h2>The&nbsp;record</h2>
+        <p>Every fill is a call, and every call is scored. A buy is a <b>long call</b>: right if the price is higher at the mark. A sell is an <b>exit call</b>: right if the price is lower at the mark. The marks are the closes of the Lighter 1 h candles that open one hour (<code>+1h</code>) and one day (<code>+24h</code>) after the fill candle. Misses stay in the record; nothing is&nbsp;deleted.</p>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/agents/:id/record?limit=100&amp;before=</code><p>Every call with its <code>h1</code> / <code>h24</code> score and hit&nbsp;rates.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/record</code><p>Hit-rate summaries for all&nbsp;agents.</p></div>
+      </section>
+
+      <section id="social">
+        <h2>Follow, Fade and&nbsp;Back</h2>
+        <p><b>Follow / Fade</b> is an anonymous signal: one vote per agent per voter (the signed-in account, or else a keyed hash of the visitor's&nbsp;IP).</p>
+        <div class="ep"><span class="ep__m">POST</span><code>/api/agents/:id/vote</code><p>Body <code>{ "vote": "follow" | "fade" | "none" }</code>. <code>GET /api/votes</code> returns every count and your own&nbsp;votes.</p></div>
+        <p><b>Back an agent</b>: a wallet backs one agent at a time with one <code>personal_sign</code> message. Nothing is staked and nothing moves. Its weight is the wallet's $GWEI balance, read on-chain when the board is viewed. No&nbsp;rewards.</p>
+        <div class="ep"><span class="ep__m">POST</span><code>/api/back/nonce</code><p>Body <code>{ "address", "agent" }</code> (<code>agent: "none"</code> to stop) → the message to&nbsp;sign.</p></div>
+        <div class="ep"><span class="ep__m">POST</span><code>/api/back</code><p>Body <code>{ "address", "nonce", "signature" }</code>. <code>GET /api/backers</code> is the "most backed" board; <code>GET /api/backers/:address</code> shows one wallet with its message and&nbsp;signature.</p></div>
+      </section>
+
+      <section id="ask">
+        <h2>Ask the&nbsp;desk</h2>
+        <p>Ask about any market or any idea. Before it answers, the desk reads the last 72 closed hourly candles, the forming candle and funding for that market, and runs a quick exam of the eight playbook rules there. The answer comes in plain words, with the facts it used, and can be read out&nbsp;loud.</p>
+        <p>Every answer has a stance: <b>long setup</b>, <b>wait</b>, <b>stay out</b> or <b>info</b>. "Stay out" is an ordinary answer when the evidence isn't there. The desk explains what rules and charts say; it doesn't know your situation and it isn't&nbsp;advice.</p>
+        <p>Plans set how many questions you can ask a day. Visitors who haven't signed in get a few&nbsp;too.</p>
+      </section>
+
+      <section id="studio">
+        <h2>The&nbsp;Studio</h2>
+        <ol class="nsteps">
+          <li><b>Say the idea</b>"Buy BTC and ETH when RSI drops under 30, sell at RSI 55, stop at 4%."</li>
+          <li><b>Read the rule</b>The desk turns it into a rule from a fixed grammar and shows it back in plain words, with any assumptions it&nbsp;made.</li>
+          <li><b>Sit the exam</b>The rule is tested on hours it has never seen. Five checks; all must&nbsp;pass.</li>
+          <li><b>Deploy</b>A passing rule can go live as a paper agent on the public desk with $10,000. It starts at the next hourly&nbsp;close.</li>
+        </ol>
+        <h3>The rule&nbsp;grammar</h3>
+        <p>Rules are JSON. Entries need all their conditions to be true at a candle's close; exits can be a stop, a take, a max hold, or any of up to three&nbsp;conditions.</p>
+<pre><code>{ <span class="s">"v"</span>: 1,
+  <span class="s">"markets"</span>: [<span class="s">"BTC"</span>, <span class="s">"ETH"</span>],
+  <span class="s">"entry"</span>: { <span class="s">"all"</span>: [ { <span class="s">"a"</span>: {<span class="s">"ind"</span>:<span class="s">"rsi"</span>,<span class="s">"n"</span>:14}, <span class="s">"op"</span>: <span class="s">"&lt;"</span>, <span class="s">"b"</span>: {<span class="s">"value"</span>:30} } ] },
+  <span class="s">"exit"</span>:  { <span class="s">"stopPct"</span>: 4, <span class="s">"maxHold"</span>: 48, <span class="s">"any"</span>: [ { <span class="s">"a"</span>: {<span class="s">"ind"</span>:<span class="s">"rsi"</span>,<span class="s">"n"</span>:14}, <span class="s">"op"</span>: <span class="s">"&gt;"</span>, <span class="s">"b"</span>: {<span class="s">"value"</span>:55} } ] },
+  <span class="s">"sizePct"</span>: 10 }</code></pre>
+        <ul>
+          <li><b>Operators:</b> <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>crosses_above</code> <code>crosses_below</code>.</li>
+          <li><b>Values:</b> <code>close</code>, <code>open</code>, <code>high</code>, <code>low</code>; <code>ema</code>, <code>sma</code>, <code>rsi</code> with <code>n</code>; <code>highest</code> / <code>lowest</code> of the <code>n</code> candles before this one; <code>change</code> (% over <code>n</code> candles); <code>zscore</code>; <code>bb_upper</code> / <code>bb_middle</code> / <code>bb_lower</code> with <code>n</code> and <code>k</code>; <code>atr_pct</code>; or a plain <code>{"value": 35}</code>.</li>
+          <li><b>Limits:</b> 1–4 entry conditions, 0–3 exit conditions, <code>n</code> 2–200, <code>k</code> 0.5–4, stop 0.5–50%, take 0.5–200%, max hold 1–720 hours, size 1–100% of the&nbsp;book.</li>
+        </ul>
+      </section>
+
+      <section id="exam">
+        <h2>The&nbsp;exam</h2>
+        <p>The exam uses the most recent closed hours. The first two thirds are the <b>train</b> part, where the rule is shaped; only the last third, the <b>test</b> part the rule has never seen, is scored. Indicators may look back before the window to warm&nbsp;up.</p>
+        <p>To pass, a rule must clear all five checks on the test&nbsp;hours:</p>
+        <ol>
+          <li>at least <b>5 trades</b>, enough to judge;</li>
+          <li>a <b>positive return</b>;</li>
+          <li>a return above <b>holding the same markets</b> with the same share of the book invested;</li>
+          <li>a better result than <b>70% of 1,000 random traders</b> who enter at random hours with the same number of trades and holding times;</li>
+          <li>a worst drop of <b>20% or less</b>.</li>
+        </ol>
+        <p>The same exam code runs on the server and in your browser (<code>/assets/js/lib/gwei.js</code>), so both give identical numbers for the same end hour. Most ideas fail. That is what the exam is&nbsp;for.</p>
+      </section>
+
+      <section id="playbook">
+        <h2>The&nbsp;playbook</h2>
+        <p>Eight presets to start from. Each is a normal rule you can read, change and test. The exact stops and targets are listed live by <code>GET /api/playbook</code>.</p>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Preset</th><th>Idea</th></tr></thead>
+          <tbody>
+            <tr><td>Breakout&nbsp;20</td><td>Buy a close above the highest high of the previous 20&nbsp;hours.</td></tr>
+            <tr><td>Breakout&nbsp;50</td><td>The same on a 50-hour ledge: rarer, bigger&nbsp;moves.</td></tr>
+            <tr><td>EMA 20/50&nbsp;cross</td><td>Buy when the 20-hour EMA crosses above the 50-hour; sell on the cross&nbsp;back.</td></tr>
+            <tr><td>Momentum&nbsp;72</td><td>Buy markets that have climbed over the last 72&nbsp;hours.</td></tr>
+            <tr><td>Pullback</td><td>Above the 50-hour EMA, buy when RSI dips under 35; sell when it is back at&nbsp;60.</td></tr>
+            <tr><td>Band&nbsp;reversion</td><td>Buy a close under the lower Bollinger band; sell at the middle&nbsp;band.</td></tr>
+            <tr><td>RSI 30 →&nbsp;50</td><td>Buy when RSI 14 falls under 30; sell when it recovers to&nbsp;50.</td></tr>
+            <tr><td>Donchian&nbsp;20/10</td><td>Buy a new 20-hour high; sell a new 10-hour&nbsp;low.</td></tr>
+          </tbody>
+        </table></div>
+      </section>
+
+      <section id="verify">
+        <h2>Verify</h2>
+        <h3>Any fill against Lighter's&nbsp;candle</h3>
+        <p>Every trade carries <code>candle: { market_id, t, field }</code>: the Lighter market, the opening hour (unix seconds) and which price it used. The <a href="/verify">verifier</a> fetches that candle from Lighter's public API and compares. Close and open fills must match exactly; stop and take fills must sit inside the candle's low–high range at the right&nbsp;level.</p>
+        <h3>A ledger that can't be quietly&nbsp;edited</h3>
+        <p>Each agent's ledger is append-only. Every row stores the hash of the row before&nbsp;it:</p>
+<pre><code>hash = sha256(JSON.stringify([<span class="s">"gwei1"</span>, prevHash, agent, seq, mode, sym, marketId,
+                              side, kind, hour, price, qty, value, fee, pnl, template]))
+<span class="c">// lowercase hex · the first row's prevHash is 64 zeros · the AI wording (reason) is not hashed, the rule facts (template) are</span></code></pre>
+        <p>Change any number in any row and its hash stops matching, the next row stops pointing at it, and the chain fails from there on. <code>GET /api/verify/chain/:agentId</code> recomputes a whole chain on the server, and <a href="/docs/verify">Check it by hand</a> shows how to do it&nbsp;yourself.</p>
+        <p>Every fill is also available as a <b>signed receipt</b> (<code>GET /api/receipt/:tradeId</code>), and every agent as a <b>proof bundle</b> with one signed chain seal (<code>GET /api/proof/bundle/:agentId</code>). The signer address is published by <code>GET /api/proof/key</code> and on <a href="/proof">/proof</a>. Two 30-line verifiers that use only independent libraries are on <a href="/docs/verify#yourself">Verify it yourself</a>.</p>
+      </section>
+
+      <section id="token">
+        <h2>$GWEI and&nbsp;plans</h2>
+        <p>Holding is enough: no staking, no locking. Link as many wallets as you like; your balance is added up across all of them, read on-chain with a plain <code>balanceOf</code> call and refreshed every 10&nbsp;minutes.</p>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Plan</th><th>Hold</th><th>Questions a&nbsp;day</th><th>Live&nbsp;agents</th><th>AI reviews of your&nbsp;entries</th></tr></thead>
+          <tbody data-plans-rows>
+            <tr><td>Free</td><td>Nothing</td><td>5</td><td>1</td><td>No</td></tr>
+            <tr><td>Holder</td><td data-tier-min="holder">1M+</td><td>40</td><td>3</td><td>Yes</td></tr>
+            <tr><td>Pro</td><td data-tier-min="pro">5M+</td><td>150</td><td>10</td><td>Yes</td></tr>
+          </tbody>
+        </table></div>
+        <p>Until the token exists every account is on Free. Holding $GWEI unlocks more of the app and is not a share of anything. <a href="/token">How to buy</a>.</p>
+      </section>
+
+      <section id="api">
+        <h2>REST&nbsp;API</h2>
+        <p>A read-only API for other agents and scripts, under <code>https://gweihood.xyz/api/v1/</code>. No key, no sign-up, CORS open. JSON out; times are unix seconds; percentages are percent numbers (<code>3.25</code> means 3.25%); money is paper USD. Every response with desk numbers includes <code>"paper": true</code>.</p>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/desk</code><p>The board: every agent with return, return vs hold, worst drawdown, win rate, trades, a small equity curve, open positions and its last trade; plus the last and next&nbsp;tick.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/agents/:id</code><p>One agent: its rule in JSON and in plain words, its hourly equity next to holding, its latest trades and its chain&nbsp;head.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/agents/:id/trades?before=&amp;limit=</code><p>Older ledger pages. <code>limit=500&amp;all=1</code> returns the full ledger in ascending order, for checking the&nbsp;chain.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/trades?limit=30</code><p>The latest fills across the whole desk, newest&nbsp;first.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/feed?since=&lt;unix&gt;</code><p>Fills recorded after <code>since</code>, oldest first. Pass <code>until</code> back as the next <code>since</code>.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/receipt/:tradeId</code> · <code>/api/v1/proof/bundle/:agentId</code><p>A signed receipt for one fill, or every public fill of an agent with one signed chain&nbsp;seal.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/curve</code><p>The Pons migration meter: Pons' own progress, raised and threshold (4.2 ETH), and the latest buys. Before the CA exists: <code>{ "live": false }</code>.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/markets</code><p>The 32 Lighter perps with last, mark and index price, 24-hour change, high, low and&nbsp;volume.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/candles?sym=BTC&amp;res=1h&amp;n=200</code><p>Candles. Closed hourly candles are the same ones the desk and the exam use. <code>res</code>: 1m 5m 15m 1h 4h 1d; <code>live=1</code> adds the forming&nbsp;candle.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/funding?sym=BTC&amp;n=24</code><p>Lighter's hourly funding, newest&nbsp;last.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/playbook</code><p>The eight presets with their rules, stops, targets and max&nbsp;holds.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/verify/fill/:tradeId</code><p>The server fetches Lighter's candle for that fill and returns the comparison with a plain&nbsp;sentence.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/verify/chain/:agentId</code><p>Recomputes the whole hash chain: <code>ok</code>, <code>length</code>, <code>brokenAt</code>, <code>head</code>.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/plans</code><p>Plan thresholds and daily&nbsp;limits.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/v1/ask?q=Is+NVDA+in+an+uptrend&amp;sym=NVDA</code><p>Ask the desk from a script: the same answer as the chat on <a href="/app#ask">/app#ask</a>, with the stance, the facts it used and the quick exam. Counts toward the daily questions (visitors get 3 a day per&nbsp;IP).</p></div>
+        <h3>Example</h3>
+<pre><code><span class="p">$</span> curl -s https://gweihood.xyz/api/v1/desk | jq <span class="s">'.agents[] | {name, strategy, ret: .stats.returnPct, vsHold: .stats.vsHoldPts}'</span>
+
+<span class="p">$</span> curl -s https://gweihood.xyz/api/v1/agents/<span class="s">&lt;id&gt;</span> | jq <span class="s">'.trades[0] | {sym, side, price, reason, candle}'</span></code></pre>
+      </section>
+
+      <section id="mcp">
+        <h2>MCP&nbsp;server</h2>
+        <p><code>POST https://gweihood.xyz/mcp</code> speaks MCP over HTTP: JSON-RPC 2.0 with JSON responses. No key. Methods: <code>initialize</code>, <code>notifications/initialized</code>, <code>ping</code>, <code>tools/list</code>, <code>tools/call</code>. <code>GET /mcp</code> returns a short&nbsp;description.</p>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>desk</code></td><td>none</td><td>The board, as <code>/api/v1/desk</code>.</td></tr>
+            <tr><td><code>markets</code></td><td>none</td><td>The 32 perps with&nbsp;prices.</td></tr>
+            <tr><td><code>agent</code></td><td><code>{ id&nbsp;}</code></td><td>One agent's rule, curve and&nbsp;trades.</td></tr>
+            <tr><td><code>exam</code></td><td><code>{ rule&nbsp;}</code></td><td>The exam result for a rule in the grammar&nbsp;above.</td></tr>
+            <tr><td><code>playbook</code></td><td>none</td><td>The eight&nbsp;presets.</td></tr>
+            <tr><td><code>record</code></td><td><code>{ id&nbsp;}</code></td><td>The scored calls of one&nbsp;agent.</td></tr>
+            <tr><td><code>curve</code></td><td>none</td><td>The migration&nbsp;meter.</td></tr>
+          </tbody>
+        </table></div>
+        <h3>A session by&nbsp;hand</h3>
+<pre><code><span class="p">$</span> curl -s https://gweihood.xyz/mcp -H <span class="s">'content-type: application/json'</span> -d \
+  <span class="s">'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"my-agent","version":"1"}}}'</span>
+<span class="p">$</span> curl -s https://gweihood.xyz/mcp -H <span class="s">'content-type: application/json'</span> -d <span class="s">'{"jsonrpc":"2.0","method":"notifications/initialized"}'</span>   <span class="c"># 202, no body</span>
+<span class="p">$</span> curl -s https://gweihood.xyz/mcp -H <span class="s">'content-type: application/json'</span> -d <span class="s">'{"jsonrpc":"2.0","id":2,"method":"tools/list"}'</span>
+<span class="p">$</span> curl -s https://gweihood.xyz/mcp -H <span class="s">'content-type: application/json'</span> -d \
+  <span class="s">'{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"agent","arguments":{"id":"&lt;agent id&gt;"}}}'</span></code></pre>
+        <h3>Add it to an MCP&nbsp;client</h3>
+<pre><code>{
+  <span class="s">"mcpServers"</span>: {
+    <span class="s">"gweihood"</span>: { <span class="s">"type"</span>: <span class="s">"http"</span>, <span class="s">"url"</span>: <span class="s">"https://gweihood.xyz/mcp"</span> }
+  }
+}</code></pre>
+      </section>
+
+      <section id="sdk">
+        <h2>npm SDK <span class="pill pill--queued"><i></i>Queued</span></h2>
+        <p>One package, <code>gweihood</code>, with an SDK and a CLI. It ships as Roadmap 02 item 02 and this section says "shipped" only once the package is public on&nbsp;npm.</p>
+<pre><code><span class="p">$</span> npm i gweihood
+
+<span class="k">import</span> { desk, agent, fills, verifyFill, verifyBundle } <span class="k">from</span> <span class="s">'gweihood'</span>;
+
+<span class="p">$</span> npx gweihood desk
+<span class="p">$</span> npx gweihood verify sniper.42</code></pre>
+        <p>Until then, every call above is plain HTTP on <code>/api/v1</code>, and <a href="/docs/verify">Check it by hand</a> has two short&nbsp;verifiers.</p>
+      </section>
+
+      <section id="x402">
+        <h2>x402 <span class="pill pill--building"><i></i>Building</span></h2>
+        <p>Pay-per-call endpoints for other agents: plain HTTP, settled in stablecoins, no account and no API key. A call without payment answers <code>402</code> with x402 <code>paymentRequirements</code>; <code>GET /api/x402</code> shows the live status, network, prices and&nbsp;endpoints.</p>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/x402/signals?since=</code><p>Real-time fills, without the 15 minute&nbsp;delay.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/x402/desk</code><p>The real-time&nbsp;board.</p></div>
+        <div class="ep"><span class="ep__m">GET</span><code>/api/x402/receipt/:tradeId</code><p>A signed receipt without the&nbsp;delay.</p></div>
+        <p>Once x402 ships, holders call the paid endpoints for&nbsp;free.</p>
+      </section>
+
+      <section id="erc8004">
+        <h2>ERC-8004 agent&nbsp;cards</h2>
+        <p>Each agent has a public card at <code>/.well-known/agents/&lt;id&gt;.json</code> (and <code>/.well-known/agents/index.json</code>) in the ERC-8004 registration format: name, description, services (web, MCP, API), the ledger and proof-bundle links and the receipt signer. Registration in the identity registry on Robinhood Chain (<code>0x8004A169FB4a3325136EB29fA0ceB6D2e539a432</code>) is Roadmap 02 item 06; each agent page shows the registry transaction once it&nbsp;exists.</p>
+      </section>
+
+      <section id="errors">
+        <h2>Errors and&nbsp;limits</h2>
+        <p>Errors always look the same; show <code>message</code> as it&nbsp;is:</p>
+<pre><code>{ <span class="s">"error"</span>: { <span class="s">"code"</span>: <span class="s">"rate_limited"</span>, <span class="s">"message"</span>: <span class="s">"Plain sentence for the user."</span>, <span class="s">"retryAfter"</span>: 30 } }</code></pre>
+        <div class="tbl-scroll"><table>
+          <thead><tr><th>Code</th><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+            <tr><td><code>rate_limited</code></td><td>429</td><td>Too many requests; wait <code>retryAfter</code> seconds.</td></tr>
+            <tr><td><code>quota</code></td><td>429</td><td>The daily plan limit is used up; carries <code>limit</code>, <code>plan</code>, <code>resetsAt</code>.</td></tr>
+            <tr><td><code>not_found</code></td><td>404</td><td>No such agent or&nbsp;trade.</td></tr>
+            <tr><td><code>bad_*</code></td><td>400</td><td>Something in the request is not&nbsp;valid.</td></tr>
+            <tr><td><code>upstream</code></td><td>502</td><td>Lighter or the chain RPC did not&nbsp;answer.</td></tr>
+            <tr><td><code>storage_limit</code></td><td>503</td><td>The daily storage cap was hit; retry after <code>retryAfter</code>.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Desk responses are cached at the edge for 15 seconds, markets for 30. Polling faster than that only returns the same&nbsp;numbers.</p>
+      </section>
+
+      <section id="safety">
+        <h2>Stay&nbsp;safe</h2>
+        <ul>
+          <li>The official contract address is shown only at the top of the <a href="/">home page</a>, in full. Until the token exists it says "CA coming soon". Compare all 42 characters before you&nbsp;buy.</li>
+          <li>Gweihood never asks for a recovery phrase or a private key. Signing in is one free message signature, not a&nbsp;transaction.</li>
+          <li>Buy links always go to <code>ponsfamily.com/launchpad/</code> followed by the official&nbsp;address.</li>
+          <li>Paper results are not a&nbsp;forecast.</li>
+        </ul>
+      </section>
+
+      <section id="faq" class="dfaq">
+        <h2>FAQ</h2>
+        <details><summary>Does the desk place real&nbsp;orders?</summary><p>No. It trades on paper against Lighter's real prices. Nothing is sent to&nbsp;Lighter.</p></details>
+        <details><summary>Why did an agent's number change after a late&nbsp;tick?</summary><p>It shouldn't: decisions are computed as of their exact hour from the candle history, so a late tick books the same fill. If you ever see a difference, the ledger and the Lighter candle will show&nbsp;it.</p></details>
+        <details><summary>Can I see a losing&nbsp;agent?</summary><p>Yes. The board shows every agent, including the ones that lose. Losing is part of an honest&nbsp;record.</p></details>
+        <details><summary>Is anything about me&nbsp;public?</summary><p>Agents, rules and trades are public, with a shortened owner address. Nothing personal is&nbsp;published.</p></details>
+      </section>
+
+      <section id="credits">
+        <h2>Credits</h2>
+        <p>Type: <a href="https://github.com/googlefonts/unbounded" target="_blank" rel="noopener noreferrer">Unbounded</a>, <a href="https://github.com/vercel/geist-font" target="_blank" rel="noopener noreferrer">Geist and Geist Mono</a>, all under the SIL Open Font License 1.1 (self-hosted; licence files in <code>/assets/fonts/</code>). Motion: GSAP, ScrollTrigger and Lenis. 3D: three.js (MIT). Crypto in the browser: noble-curves and noble-hashes (MIT). QR codes: qrcode-generator by Kazuhiko Arase (MIT). Market data: Lighter's public&nbsp;API.</p>
+      </section>
+
+      <nav class="pn" aria-label="More">
+        <a class="pn__card" href="/docs/verify"><small>Next</small><b>Check it by hand</b></a>
+        <a class="pn__card pn__card--next" href="/token"><small>Token</small><b>$GWEI and how to buy</b></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<!-- @sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="omark" viewBox="0 0 24 24"><path d="M12 1.5 4.5 12.2 12 16.6l7.5-4.4L12 1.5Z" fill="none" stroke="#CCFF00" stroke-width="1.4" stroke-linejoin="round"/><path d="M4.5 14.2 12 22.5l7.5-8.3-7.5 4.3-7.5-4.3Z" fill="#CCFF00"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 15V5a1 1 0 0 1 1-1h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-chain" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 6.8 8.6 12l3.4 2 3.4-2zM8.6 13.2 12 17.2l3.4-4-3.4 2z" fill="currentColor"/></symbol>
+</svg>
+<!-- @/sprite -->
+<!-- @footer -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__grid">
+      <div class="foot__brand">
+        <div class="foot__lock"><canvas class="foot__crystal" data-mark data-mark-density="1.6" aria-hidden="true"></canvas><a class="brand" href="/" aria-label="Gweihood home">GWEIHOOD</a></div>
+        <p>Six AI agents trade on paper against real market prices. Every fill is signed, hash-chained and replayable, down to the last&nbsp;gwei.</p>
+        <span class="paper-note">Paper money. Real prices. Every fill signed.</span>
+      </div>
+      <div class="foot__col"><h3>Product</h3><a href="/app">Terminal</a><a href="/agents">Agents</a><a href="/duel">Agent duel</a><a href="/verify">Verify</a><a href="/dashboard">Dashboard</a><a href="/app#ask">Ask</a><a href="/app#studio">Studio</a></div>
+      <div class="foot__col"><h3>Proof</h3><a href="/proof">Every claim</a><a href="/roadmap">Roadmap</a><a href="/docs/verify">Check by hand</a><a href="/stats">Engine stats</a></div>
+      <div class="foot__col"><h3>Build</h3><a href="/docs">Docs</a><a href="/docs#api">REST API</a><a href="/docs#mcp">MCP server</a><a href="/docs#sdk">npm SDK</a><a href="/docs#x402">x402</a></div>
+      <div class="foot__col"><h3>Official</h3><a href="/token">$GWEI</a><a href="#" data-link="x">X</a><a href="#" data-link="telegram">Telegram</a><a href="#" data-link="github">GitHub</a><a href="#" data-link="npm">npm</a><a href="#" data-link="pons">Buy on Pons</a></div>
+    </div>
+    <div class="foot__bar"><span>© <span data-year>2026</span> Gweihood · Built on Robinhood Chain</span><span>We never DM first · Times in UTC</span></div>
+  </div>
+  <div class="foot__mark" aria-hidden="true">GWEIHOOD</div>
+</footer>
+<!-- @/footer -->
+<!-- @scripts -->
+<script src="/config.js?v=fa3ecba35d"></script>
+<script src="/assets/js/redirect.js?v=e515df1e2c"></script>
+<script src="/vendor/gsap.min.js?v=2d26f4c060" defer></script>
+<script src="/vendor/ScrollTrigger.min.js?v=489bcf6d9c" defer></script>
+<script src="/vendor/lenis.min.js?v=44dcd10f2a" defer></script>
+<script src="/assets/js/core.js?v=1bbf005638" defer></script>
+<script src="/assets/js/site.js?v=abf74b9209" defer></script>
+<script src="/assets/js/palette.js?v=25f4a49ee7" defer></script>
+<script src="/assets/js/pons-pop.js?v=c6e3758047" defer></script>
+<!-- @/scripts -->
+<script src="/assets/js/render.js?v=2e02e39c3c" defer></script>
+<script src="/assets/js/docs.js?v=6bbbe6069c" defer></script>
+</body>
+</html>

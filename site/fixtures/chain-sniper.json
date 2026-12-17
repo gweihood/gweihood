@@ -1,0 +1,1 @@
+{"agent":"sniper","length":20,"ok":true,"brokenAt":null,"reason":null,"head":"c7291c12ca0c9a1332222c4539295862086308b5cdb3bd20b1800d527f6e960e","genesis":"0000000000000000000000000000000000000000000000000000000000000000","algo":"sha256 of JSON.stringify([\"gwei1\", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template])"}

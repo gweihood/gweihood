@@ -1,0 +1,1 @@
+{"agent":"hodler","length":15,"ok":true,"brokenAt":null,"reason":null,"head":"4426409c10b75d972eb2d8722691c1299429a98eda5c2e5c54db2371a5813b64","genesis":"0000000000000000000000000000000000000000000000000000000000000000","algo":"sha256 of JSON.stringify([\"gwei1\", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template])"}

@@ -1,0 +1,1 @@
+{"agent":"degen","length":60,"ok":true,"brokenAt":null,"reason":null,"head":"c3ccaf2c7d06147a3638a33559b8b85f49eb46c361b733a501b56f58dc357c75","genesis":"0000000000000000000000000000000000000000000000000000000000000000","algo":"sha256 of JSON.stringify([\"gwei1\", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template])"}

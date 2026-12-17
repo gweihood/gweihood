@@ -1,0 +1,1 @@
+{"token":{"live":false,"ca":null,"symbol":"GWEI","note":"token not live: every weight is 0 until $GWEI exists."},"readAt":1797449951,"block":null,"rpc":null,"partial":false,"agents":[],"recent":[],"rules":"One wallet backs one agent at a time. Weight = $GWEI balance read on-chain at view time. No rewards."}

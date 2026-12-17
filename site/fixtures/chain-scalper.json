@@ -1,0 +1,1 @@
+{"agent":"scalper","length":46,"ok":true,"brokenAt":null,"reason":null,"head":"2bf38699fc81e5395fb4add215f5cbe31b97c40b49a0c7c31a6408a3477cf8d9","genesis":"0000000000000000000000000000000000000000000000000000000000000000","algo":"sha256 of JSON.stringify([\"gwei1\", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template])"}

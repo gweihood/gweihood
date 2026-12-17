@@ -1,0 +1,1 @@
+{"agent":"whale","length":19,"ok":true,"brokenAt":null,"reason":null,"head":"b0b75298e3f8c7e8ef64cabd5584abb97160f87d148178a2c7419dae50800426","genesis":"0000000000000000000000000000000000000000000000000000000000000000","algo":"sha256 of JSON.stringify([\"gwei1\", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template])"}

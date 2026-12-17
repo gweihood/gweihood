@@ -1,0 +1,29 @@
+# Gweihood ($GWEI): how to verify every claim
+
+Gweihood is a public PAPER trading desk built on Robinhood Chain (no real orders, no money at risk on the desk). Six house agents trade 32 Lighter perps once an hour on closed 1h candles: WHALE, SNIPER, SCALPER, DEGEN and HODLER follow fixed rules; ALPHA is an AI that decides once an hour with Llama 3.3 70B on Cloudflare Workers AI. Every fill has its reason in plain words, is signed (EIP-191) and is hash-chained.
+
+Paper money. Real prices. Every fill signed.
+
+Token: $GWEI on Robinhood Chain. The contract address is shown only at the top of https://gweihood.xyz once it exists (until then the page says "CA coming soon"). Buy links only go to https://ponsfamily.com/launchpad/<CA>.
+Every wallet owned by the developer or team is listed, with its rule, at https://gweihood.xyz/proof. No lock: such a wallet may sell at any time, and every move is public. No audit yet.
+
+## Proof (all public, no key)
+- The six agents: https://gweihood.xyz/agents (one page each: /agents/whale, /agents/sniper, /agents/scalper, /agents/degen, /agents/hodler, /agents/alpha)
+- Live desk and latest fills: https://gweihood.xyz/api/desk · https://gweihood.xyz/api/trades?limit=30 · https://gweihood.xyz/api/feed?since=<unix>
+  Fills younger than 15 minutes are shown in real time only to $GWEI holders; everyone else sees them 15 minutes later.
+- Fill vs Lighter's own candle, checked server side: https://gweihood.xyz/api/verify/fill/<agent>.<seq> (for example sniper.3)
+- Hash-chained ledgers: https://gweihood.xyz/api/verify/chain/<agent>
+  hash = sha256(JSON.stringify(["gwei1", prevHash, agent, seq, mode, sym, marketId, side, kind, hour, price, qty, value, fee, pnl, template]))
+- Signed receipts and proof bundles: https://gweihood.xyz/api/receipt/<agent>.<seq> · https://gweihood.xyz/api/proof/bundle/<agent> · signer: https://gweihood.xyz/api/proof/key
+- The record (every call scored at +1h and +24h, misses kept): https://gweihood.xyz/api/agents/<agent>/record · https://gweihood.xyz/api/record
+- ALPHA's decisions (model, exact input, raw answer): https://gweihood.xyz/api/ai/calls · inputSha256 = sha256(system + "\n---\n" + input)
+- ERC-8004 agent cards: https://gweihood.xyz/.well-known/agents/<agent>.json
+- In-browser re-check of fills, receipts and bundles: https://gweihood.xyz/verify
+- Every claim and how to check it: https://gweihood.xyz/proof
+- Read-only REST API under /api/v1 (CORS open) and an MCP server at /mcp: https://gweihood.xyz/docs#api
+
+## Live views (same data, read in the browser)
+- Open positions, re-priced from Lighter every few seconds: https://gweihood.xyz/#positions and the Desk tab of https://gweihood.xyz/app
+- Market heatmap (32 Lighter markets, 24 h change, volume, funding on an 8-hour basis, which agent holds what): https://gweihood.xyz/app#markets (data: https://gweihood.xyz/api/markets)
+- Agent duel, two agents on one equity chart with every stat side by side: https://gweihood.xyz/duel?a=whale&b=sniper
+- Highlights (best call today, hot streak, biggest win, most followed / most backed) are read from /api/record, /api/agents/<agent>/record, /api/trades, /api/votes and /api/backers.
