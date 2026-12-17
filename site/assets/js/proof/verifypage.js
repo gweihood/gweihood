@@ -101,7 +101,7 @@
       catch (e) { if (mine === run) { out.innerHTML = ''; fail(e.status === 404 ? 'No agent called ' + id + '.' : 'The bundle could not be read just now: ' + (e.message || e)); } }
     }
     function route() {
-      const h = location.hash, q = new URLSearchParams(location.search).get('q');
+      const h = location.hash, sp = new URLSearchParams(location.search), q = sp.get('q') || sp.get('id');
       let m = h.match(/^#(?:id|fill)=([a-z0-9-]{2,24}\.\d{1,9})$/i);
       if (m) { input.value = m[1]; check(m[1]); return true; }
       m = h.match(/^#agent=([a-z0-9-]{2,24})$/i); if (m && AGENT.test(m[1].toLowerCase())) { agent(m[1].toLowerCase()); return true; }

@@ -6,9 +6,9 @@
    - 1,000 random traders with a seeded PRNG: same markets, same number of trades, same holding times, same size,
      random entry hours. Score of a trade = size × (exit / entry − 1 − 2 × fee); percentile = share of random traders the rule beats.
    Pass = all five checks: ≥5 trades, return > 0, return > exposure-matched hold, percentile ≥ 70, max drawdown ≤ 20 %. */
-import { HOUR } from './markets.js?v=255cbd1594';
-import { normalizeRule, rulePlain, ruleLookback, makeData } from './rules.js?v=16e2f4630c';
-import { backtest, START_EQUITY } from './backtest.js?v=0403f8bec6';
+import { HOUR } from './markets.js';
+import { normalizeRule, rulePlain, ruleLookback, makeData } from './rules.js';
+import { backtest, START_EQUITY } from './backtest.js';
 
 export const LIB_VERSION = 'gwei-lib 1';
 export const EXAM = { hours: 1080, minHours: 240, trainFrac: 2 / 3, randomN: 1000, minTrades: 5, minPercentile: 70, maxDD: 20 };

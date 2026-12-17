@@ -5,8 +5,8 @@
    EXPR = { ind: 'close'|'open'|'high'|'low' } | { ind: 'ema'|'sma'|'rsi'|'highest'|'lowest'|'change'|'zscore'|'atr_pct', n }
         | { ind: 'bb_upper'|'bb_middle'|'bb_lower', n, k } | { value: number }
    Strings are accepted on input too ("rsi(14) < 30", "close crosses above ema(20)") and normalised to the JSON form. */
-import { MARKETS, MARKET_BY_SYM, SYMS } from './markets.js?v=255cbd1594';
-import { ANCHOR_BLOCK, recLookback, ema, sma, rsi, highest, lowest, change, zscore, bollinger, atrPct } from './indicators.js?v=f166ded399';
+import { MARKETS, MARKET_BY_SYM, SYMS } from './markets.js';
+import { ANCHOR_BLOCK, recLookback, ema, sma, rsi, highest, lowest, change, zscore, bollinger, atrPct } from './indicators.js';
 
 export const OPS = ['>', '<', '>=', '<=', 'crosses_above', 'crosses_below'];
 const PRICE = ['close', 'open', 'high', 'low'];

@@ -304,7 +304,7 @@ function tgLine(t, name) {
   const head = t.side === 'buy' ? `<b>${tesc(name)}</b> bought <b>${t.sym}</b> at ${P(t.price)} · ${usd(t.value)} paper`
     : `<b>${tesc(name)}</b> sold <b>${t.sym}</b> at ${P(t.price)} · ${t.pnl >= 0 ? '+' : ''}${usd(t.pnl)} (${t.pnlPct >= 0 ? '+' : ''}${GWEI.fmtNum(t.pnlPct, 2)}%) paper after ${t.hold}h`;
   const why = String(t.say || t.reason || '').replace(/\s+/g, ' ').slice(0, 220);
-  return `${head}\n<i>${tesc(why)}</i>\nverify: ${SITE_URL}/verify?id=${t.agent}.${t.seq}`;
+  return `${head}\n<i>${tesc(why)}</i>\nverify: ${SITE_URL}/verify?q=${t.agent}.${t.seq}`;
 }
 async function tgFlush(env) {
   if (!tgOn(env) || !env.DB) return { ok: false, reason: 'not configured' };
