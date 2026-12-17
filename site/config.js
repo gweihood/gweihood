@@ -44,7 +44,7 @@ window.GWEIHOOD = {
 
   // Roadmap 02: one row per item. status: 'queued' | 'building' | 'shipped'. An item is 'shipped' ONLY when its proof link is live.
   roadmap: [
-    { id: 'github', title: 'GitHub: open the engine room', cmd: 'gweihood ship --github', status: 'queued', proof: '' },
+    { id: 'github', title: 'GitHub: open the engine room', cmd: 'gweihood ship --github', status: 'shipped', proof: 'https://github.com/gweihood/gweihood' },
     { id: 'npm', title: 'npm: one line to plug in', cmd: 'gweihood ship --npm', status: 'queued', proof: '' },
     { id: 'x402', title: 'x402: agents that pay agents', cmd: 'gweihood ship --x402', status: 'building', proof: '' },
     { id: 'virtuals', title: 'Virtuals: a seat in the agent economy', cmd: 'gweihood ship --virtuals', status: 'queued', proof: '' },
@@ -54,7 +54,9 @@ window.GWEIHOOD = {
 
   // Changelog: what shipped while the curve was filling. Newest first. Times in UTC.
   //   { at: '2026-12-17T10:00:00Z', title: 'Short line', proof: 'https://…' }
-  changelog: [],
+  changelog: [
+    { at: '2026-12-17T05:39:00Z', title: 'GitHub: the engine room is open. Site + engine source, public.', proof: 'https://github.com/gweihood/gweihood' },
+  ],
 
   // ERC-8004 identity on Robinhood Chain. Each agent card is served at /.well-known/agents/<id>.json.
   // agents.<id> = { agentId: 12, tx: '0x…' } once the registration tx exists (empty = "not registered yet").
@@ -64,9 +66,9 @@ window.GWEIHOOD = {
   },
 
   links: {
-    x: '',          // https://x.com/<handle> — set by launch.py x=
+    x: 'https://x.com/gweihood',          // https://x.com/<handle> — set by launch.py x=
     telegram: '',   // https://t.me/<channel>
-    github: '',     // https://github.com/gweihood/gweihood once public
+    github: 'https://github.com/gweihood/gweihood',     // public since 17 Dec
     npm: '',        // https://www.npmjs.com/package/gweihood once published
     alerts: '',     // https://t.me/<alerts bot> for fill alerts (pages add ?start=<agent>)
     pons: '',       // empty = automatic: https://ponsfamily.com/launchpad/<CA>

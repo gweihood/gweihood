@@ -20,6 +20,7 @@ Every wallet owned by the developer or team is listed, with its rule, at https:/
 - ERC-8004 agent cards: https://gweihood.xyz/.well-known/agents/<agent>.json
 - In-browser re-check of fills, receipts and bundles: https://gweihood.xyz/verify
 - Every claim and how to check it: https://gweihood.xyz/proof
+- Source code (site + engine), public: https://github.com/gweihood/gweihood
 - Read-only REST API under /api/v1 (CORS open) and an MCP server at /mcp: https://gweihood.xyz/docs#api
 
 ## Live views (same data, read in the browser)
